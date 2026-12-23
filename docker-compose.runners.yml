@@ -1,0 +1,89 @@
+x-runner-base: &runner-base
+  image: ${RUNNER_IMAGE:-myoung34/github-runner:ubuntu-noble}
+  restart: "no"
+  stop_grace_period: 60s
+  environment: &runner-env
+    RUNNER_SCOPE: org
+    ORG_NAME: ${ORG_NAME:-}
+    # Short-lived registration token minted by runners.ps1 (expires in 1h; no long-lived admin PAT inside container)
+    RUNNER_TOKEN: ${RUNNER_TOKEN:?Mint a short-lived RUNNER_TOKEN via runners.ps1 or the dashboard UI}
+    RUNNER_GROUP: ${RUNNER_GROUP:-Default}
+    LABELS: ${RUNNER_LABELS:-self-hosted,linux,x64,local}
+    # NOTE: myoung34/github-runner checks `[[ -n "$EPHEMERAL" ]]`, so even "false" enables ephemeral mode!
+    # Leave unset/empty for persistent runners that keep processing jobs until stopped.
+    DISABLE_AUTO_UPDATE: "true"
+    UNSET_CONFIG_VARS: "true"
+    # Native ext4 named volume workdir (avoids Docker Desktop's 1.6GB noexec /tmp tmpfs!)
+    RUNNER_WORKDIR: /runner-work
+    # Persistent per-runner caches (Go, Node/npm/pnpm, Cargo, ccache, Playwright, toolcache)
+    AGENT_TOOLSDIRECTORY: /runner-cache/toolcache
+    GOMODCACHE: /runner-cache/go-mod
+    GOCACHE: /runner-cache/go-build
+    npm_config_cache: /runner-cache/npm
+    PNPM_STORE_DIR: /runner-cache/pnpm
+    CARGO_HOME: /runner-cache/cargo
+    CCACHE_DIR: /runner-cache/ccache
+    PLAYWRIGHT_BROWSERS_PATH: /runner-cache/ms-playwright
+
+services:
+  runner-1:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-1
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-1
+    volumes:
+      - jsci-work-1:/runner-work
+      - jsci-cache-1:/runner-cache
+
+  runner-2:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-2
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-2
+    volumes:
+      - jsci-work-2:/runner-work
+      - jsci-cache-2:/runner-cache
+
+  runner-3:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-3
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-3
+    volumes:
+      - jsci-work-3:/runner-work
+      - jsci-cache-3:/runner-cache
+
+  runner-4:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-4
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-4
+    volumes:
+      - jsci-work-4:/runner-work
+      - jsci-cache-4:/runner-cache
+
+  runner-5:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-5
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-5
+    volumes:
+      - jsci-work-5:/runner-work
+      - jsci-cache-5:/runner-cache
+
+volumes:
+  jsci-work-1:
+  jsci-work-2:
+  jsci-work-3:
+  jsci-work-4:
+  jsci-work-5:
+  jsci-cache-1:
+  jsci-cache-2:
+  jsci-cache-3:
+  jsci-cache-4:
+  jsci-cache-5:

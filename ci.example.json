@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "northstar/console": "app",
+    "northstar/renderer": "engines"
+  },
+  "aliases": {
+    "Console": "Web"
+  },
+  "previews": {
+    "northstar/console": "https://pr-{number}.example.org"
+  },
+  "runnerPools": {
+    "build-fast-": "fast",
+    "build-": "standard"
+  }
+}

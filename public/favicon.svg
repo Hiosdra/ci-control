@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1b1b24" />
+      <stop offset="100%" stop-color="#09090c" />
+    </linearGradient>
+    <linearGradient id="strokeTop" x1="16" y1="20" x2="48" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="strokeBot" x1="16" y1="44" x2="48" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian squircle container -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="#2e2e3b" stroke-width="2.5" />
+
+  <!-- Subtle pipeline paths -->
+  <path d="M18 20 H28 C33 20 35 32 40 32 H46" stroke="url(#strokeTop)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 44 H28 C33 44 35 32 40 32" stroke="url(#strokeBot)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Nodes: Running (sky), Queue (amber), Ready/Pass (emerald) -->
+  <circle cx="17" cy="20" r="6" fill="#09090c" stroke="#38bdf8" stroke-width="3.5" />
+  <circle cx="17" cy="44" r="6" fill="#09090c" stroke="#f59e0b" stroke-width="3.5" />
+  <circle cx="47" cy="32" r="7" fill="#10b981" />
+  <circle cx="47" cy="32" r="3" fill="#09090c" />
+</svg>

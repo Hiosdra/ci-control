@@ -1,0 +1,40 @@
+{
+  "name": "ci-control",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "demo": "npm run build && node demo/server.mjs",
+    "test:e2e": "playwright test",
+    "dev": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "start": "npm run build && tsx server/index.ts",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --experimental-test-module-mocks --test server/localRunners.test.ts src/activity.test.ts",
+    "runners:1": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 up 1",
+    "runners:2": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 up 2",
+    "runners:down": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 down",
+    "runners:status": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 status",
+    "runners:logs": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 logs",
+    "autostart:install": "powershell -ExecutionPolicy Bypass -File ./install-autostart.ps1",
+    "autostart:uninstall": "powershell -ExecutionPolicy Bypass -File ./install-autostart.ps1 -Uninstall",
+    "autostart:status": "powershell -ExecutionPolicy Bypass -File ./install-autostart.ps1 -Status"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
