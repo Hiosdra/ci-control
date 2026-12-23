@@ -1,3 +1,4 @@
+import { request, openStream } from "./transport";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   Activity,
@@ -74,7 +75,7 @@ async function previewError(url: string) {
   if (pending >= 2) await new Promise<void>((resume) => waiting.push(resume));
   pending++;
   try {
-    const result = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    const result = await request(url, { signal: AbortSignal.timeout(15000) });
     if (!result.ok) throw new Error("Log unavailable");
     const { logs } = await result.json();
     const { lines, firstErrorIdx } = parseGitHubLogs(logs ?? "");
@@ -115,7 +116,7 @@ function FailurePreview({ url, open }: { url: string; open: () => void }) {
 }
 
 function apiPost(url: string, body?: unknown): Promise<Response> {
-  return fetch(url, {
+  return request(url, {
     method: "POST",
     headers: {
       "X-JSCI": "1",
@@ -494,7 +495,7 @@ export function App() {
 
     const connect = () => {
       if (closed) return;
-      es = new EventSource("/api/stream");
+      es = openStream();
       es.onopen = () => setConnected(true);
       es.onmessage = (ev) => {
         try {
@@ -560,7 +561,7 @@ export function App() {
     readingRunners.current = true;
     const id = ++runnerRequest.current;
     try {
-      const res = await fetch("/api/local-runners", { signal: AbortSignal.timeout(35000) });
+      const res = await request("/api/local-runners", { signal: AbortSignal.timeout(35000) });
       if (!res.ok) throw new Error();
       const body = await res.json() as LocalRunnersState;
       if (id !== runnerRequest.current) return;
@@ -1031,7 +1032,7 @@ export function App() {
 
     setLogDrawer({ repo: repoFullName, jobId, title, htmlUrl, loading: true, logs: "", error: null });
     try {
-      const res = await fetch(`/api/jobs/${encodeRepoPath(repoFullName)}/${jobId}/logs`, {
+      const res = await request(`/api/jobs/${encodeRepoPath(repoFullName)}/${jobId}/logs`, {
         signal: controller.signal,
       });
       const body = (await res.json()) as { logs?: string; error?: string };
@@ -1634,7 +1635,7 @@ export function App() {
       <header className="topbar">
         <div className="topbar-group">
           <div className="logo">
-            <img src="/favicon.svg" alt="" className="logo-img" />
+            <img src="./favicon.svg" alt="" className="logo-img" />
             <span>CI Control</span>
           </div>
           {useScopeButtons ? (
@@ -1878,7 +1879,16 @@ export function App() {
         </form>
       </dialog>
 
-      {snapshot?.lastError && (
+      {snapshot?.authSource === "none" && !snapshot.access?.demo ? (
+        <section className="connect-guide" aria-label="Connect GitHub">
+          <strong>Connect GitHub</strong>
+          <span>Run <code>gh auth login</code> in a terminal, then return here.</span>
+          <button type="button" className="pill-btn" disabled={busyAction.refresh} onClick={triggerRefresh}>
+            Check connection
+          </button>
+          <a href="https://github.com/Hiosdra/ci-control#connect-github" target="_blank" rel="noreferrer">Setup guide</a>
+        </section>
+      ) : snapshot?.lastError && (
         <div className="error-bar">
           <AlertTriangle size={13} />
           <span className="truncate">{snapshot.lastError}</span>

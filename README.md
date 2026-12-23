@@ -4,6 +4,11 @@
 
 <h1 align="center">CI Control</h1>
 <p align="center">
+  <a href="https://github.com/Hiosdra/ci-control/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Hiosdra/ci-control/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="LICENSE"><img alt="AGPL v3 only" src="https://img.shields.io/badge/license-AGPL--3.0--only-177c69"></a>
+  <img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/tested-Windows%20%7C%20macOS%20%7C%20Linux-31688e">
+</p>
+<p align="center">
   <strong>A local dashboard for GitHub Actions across repositories.</strong><br>
   Find the pull requests that need attention, see what’s waiting, and jump straight to a failing step.
 </p>
@@ -32,6 +37,19 @@ cd ci-control
 npm ci
 npm run demo
 ~~~
+
+### Take a tour
+
+Pin the first pull request to isolate its jobs. Select the failure preview and choose **Next** to find the second diagnostic. Press **Esc** twice to close the logs and unpin the PR, then open **Radar** to compare runner pools.
+
+<details>
+<summary>Watch the 10-second walkthrough</summary>
+
+![Pin a PR, inspect two errors and compare runner pools](docs/tour.gif)
+
+</details>
+
+To serve the interactive demo from a static site, run `npm run build:demo` and serve the contents of `dist-demo/`. The site bundles fictional data and runs entirely in the browser.
 
 ### Connect GitHub
 
@@ -167,6 +185,10 @@ Copy [ci.example.json](ci.example.json) to <code>ci.local.json</code> and restar
 
 ### Troubleshooting
 
+Run **npm run doctor** from the project directory to check local prerequisites, configuration and local write settings. This prints no tokens. After signing in with GitHub CLI, select **Check connection**. Restart the server after changing environment files.
+
+An account with no accessible repositories starts with empty lists. To see example jobs, run **npm run demo** in a second terminal.
+
 - **Missing organization or private repository** — Check `gh auth status`, repository access, the `read:org` scope and organization SSO authorization.
 - **Unknown runner state** — Check permission to list organization runners. Job data alone cannot confirm idle capacity.
 - **Stale data** — Check the connection indicator and hover over refresh to see the remaining GitHub API quota.
@@ -190,11 +212,25 @@ The API listens on port `4319` by default. [Vite](http://localhost:5178) proxies
 npm run typecheck
 npm test
 npm run build
+npm run build:demo
 npx playwright install chromium
 npm run test:e2e
 ```
 
 The UI lives in [src](src), GitHub and Docker integrations in [server](server), and shared types in [shared](shared). When reporting an issue, include reproduction steps, expected behavior and actual results. Use synthetic data for screenshots.
+
+## Known limitations
+
+- The connected dashboard is for a trusted local workstation. It has no login layer. Keep it on loopback.
+- Polling can lag behind GitHub during rate limiting. Log previews can omit earlier failures.
+- The demo uses a fixed set of jobs. It cannot run workflows or manage Docker.
+- CI tests browser behavior in Chromium. Runner tests simulate GitHub and Docker.
+
+## Roadmap
+
+- Explain which GitHub permissions are missing for each unavailable feature.
+- Add more browser coverage for keyboard navigation and narrow screens.
+- Explore disposable runner workspaces for trusted projects.
 
 ## Project information
 

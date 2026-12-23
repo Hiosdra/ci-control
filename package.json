@@ -5,6 +5,8 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
+    "doctor": "tsx server/doctor.ts",
+    "build:demo": "vite build --config demo/vite.config.mjs",
     "demo": "npm run build && node demo/server.mjs",
     "test:e2e": "playwright test",
     "dev": "tsx watch server/index.ts",

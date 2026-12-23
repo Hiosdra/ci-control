@@ -11,3 +11,4 @@ repos.json
 !.env.example
 playwright-report/
 test-results/
+dist-demo/

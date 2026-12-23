@@ -8,6 +8,7 @@ Before opening a pull request, run the following checks.
 npm run typecheck
 npm test
 npm run build
+npm run build:demo
 npx playwright install chromium
 npm run test:e2e
 ```

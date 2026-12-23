@@ -2297,3 +2297,15 @@ dialog.drawer-backdrop::backdrop { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.connect-guide {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  font-size: 13px;
+  background: #102437;
+  color: #dceaf6;
+}
+.connect-guide code, .connect-guide a { color: #7dd3fc; }

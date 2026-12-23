@@ -1,3 +1,4 @@
+import { request } from "./transport";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AlertTriangle, Clock, ExternalLink, Gauge, RefreshCw, Server, X } from "lucide-react";
 import type { PerfRadarSummary } from "../shared/types";
@@ -55,7 +56,7 @@ export function PerfRadarDrawer({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/perf");
+      const res = await request("/api/perf");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setData((await res.json()) as PerfRadarSummary);
     } catch (e) {
