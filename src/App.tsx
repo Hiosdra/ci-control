@@ -2101,9 +2101,6 @@ export function App() {
         {/* Column 2: Running (top) + PR-Grouped Queue (bottom) */}
         <div
           className={"col col-split " + (!queuedGroups.length ? "no-queue" : !activeJobs.length ? "no-active" : "")}
-          style={{ "--active-share": Math.max(25, Math.min(75,
-            100 * activeJobs.length / Math.max(1, activeJobs.length + queuedJobs.length)
-          )) + "%" } as CSSProperties}
         >
           <section id="running" tabIndex={-1} className="pane">
             <div className="pane-header">

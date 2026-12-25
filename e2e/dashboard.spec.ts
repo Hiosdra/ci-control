@@ -70,6 +70,48 @@ test("approval explains the risk and can be canceled", async ({ page }) => {
   expect(approvals).toHaveLength(0);
 });
 
+test("running and queue share a single column scroll", async ({ page }) => {
+  await page.route("**/api/stream", async (route) => {
+    const state = await (await page.request.get("/api/state")).json();
+    const baseActive = state.activeJobs[0];
+    const baseQueued = state.queuedJobs[0];
+    state.activeJobs = Array.from({ length: 4 }, (_, i) => ({
+      ...baseActive,
+      id: baseActive.id + i,
+      runId: baseActive.runId + i,
+      jobName: `active-job-${i + 1}`,
+    }));
+    state.queuedJobs = Array.from({ length: 12 }, (_, i) => ({
+      ...baseQueued,
+      id: baseQueued.id + i + 100,
+      runId: baseQueued.runId + i + 100,
+      jobName: `queued-job-${i + 1}`,
+    }));
+    await route.fulfill({
+      contentType: "text/event-stream",
+      body: "data: " + JSON.stringify(state) + "\n\n",
+    });
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.reload();
+  await expect(page.locator("#running .activity-job")).toHaveCount(4);
+  await expect(page.locator("#queue .activity-job")).toHaveCount(12);
+
+  const metrics = await page.evaluate(() => {
+    const col = document.querySelector(".col-split")!;
+    const runningBody = document.querySelector("#running .pane-body")!;
+    const queueBody = document.querySelector("#queue .pane-body")!;
+    return {
+      colScrollable: col.scrollHeight > col.clientHeight,
+      runningClipped: runningBody.scrollHeight > runningBody.clientHeight,
+      queueClipped: queueBody.scrollHeight > queueBody.clientHeight,
+    };
+  });
+  expect(metrics.colScrollable).toBe(true);
+  expect(metrics.runningClipped).toBe(false);
+  expect(metrics.queueClipped).toBe(false);
+});
+
 if (process.env.UPDATE_DOCS === "1") {
   test("capture synthetic examples", async ({ page }) => {
     const capture = async (name: string) => {

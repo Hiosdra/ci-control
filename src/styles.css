@@ -495,14 +495,45 @@ button {
 }
 
 .col-split {
-  display: grid;
-  grid-template-rows: var(--active-share, 50%) minmax(0, 1fr);
-  gap: 1px;
-  background: var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg);
 }
 
-.col-split.no-queue {
-  grid-template-rows: minmax(0, 1fr) auto;
+.col-split > .pane {
+  flex: none;
+  overflow: visible;
+}
+
+.col-split > .pane > .pane-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.col-split > .pane > .pane-body {
+  flex: none;
+  overflow: visible;
+}
+
+.col-split > .pane + .pane {
+  margin-top: -1px;
+  border-top: 1px solid var(--border);
+}
+
+.col-split.no-queue > .pane:first-child {
+  flex: 1 0 auto;
+}
+
+.col-split.no-queue > .pane:first-child > .pane-body {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.col-split.no-queue > .pane:first-child > .pane-body > .empty-pane {
+  flex: 1;
 }
 
 .col-split.no-queue > .pane:last-child .pane-body {
@@ -1724,6 +1755,14 @@ button {
     display: flex;
   }
 
+  .workspace .col-split > .pane > .pane-header {
+    position: static;
+  }
+
+  .workspace .col-split.no-queue > .pane:first-child {
+    flex: none;
+  }
+
   .workspace .pane-body {
     overflow: visible;
   }
@@ -2232,7 +2271,6 @@ dialog.drawer-backdrop::backdrop { background: transparent; }
 .mobile-jump { display: none; }
 .workspace .pane-header { min-height: 44px; height: auto; padding-block: 6px; flex-wrap: wrap; }
 .workspace .pane-controls { flex-wrap: wrap; }
-.col-split.no-active { grid-template-rows: auto minmax(0, 1fr); }
 .col-split.no-active .pane:first-child .pane-body { display: none; }
 .activity-head { padding-block: 8px; background: rgb(148 163 184 / 5%); }
 .activity-job { padding-block: 8px; }
