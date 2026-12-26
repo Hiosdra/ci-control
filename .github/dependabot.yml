@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Keep the declarations aligned with the Node.js major used in CI.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       vite-stack:
         patterns: ["vite", "@vitejs/plugin-react"]
@@ -13,3 +17,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["actions/*"]

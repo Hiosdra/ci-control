@@ -4,7 +4,7 @@ import { sampleData } from "./data.mjs";
 // No production proxy, GitHub token lookup or Docker integration.
 const server = await preview({
   configFile: false,
-  envFile: false,
+  envDir: false,
   preview: { host: "127.0.0.1", port: 4320, strictPort: true },
   plugins: [
     {

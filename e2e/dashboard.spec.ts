@@ -24,7 +24,10 @@ test("navigate errors, restore focus and inspect performance", async ({
 }) => {
   const preview = page.getByRole("button", { name: /Expected focus on the active workspace/ });
   await preview.click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.locator(".log-row[aria-current]")).toContainText("Expected focus on the active workspace");
+  await expect(drawer.locator(".log-row").filter({ hasText: "Tab order skips" })).toBeVisible();
+  await drawer.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.locator(".log-row[aria-current]")).toContainText(
     "Tab order",
   );
