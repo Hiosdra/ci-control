@@ -19,7 +19,7 @@ Keep runner tests isolated from Docker and GitHub. Do not enable writes or use p
 
 ## Contributor license agreement
 
-**Inactive during private development.** Do not sign or post a confirmation until the project announces activation. The following steps apply only after activation.
+**External merges are paused while we verify the signing process.** Please wait for activation before submitting a signature or posting a confirmation. You can already report bugs and suggest features through GitHub Issues.
 
 CI Control is distributed under [AGPL-3.0-only](LICENSE). You keep the copyright to your work. The [CI Control CLA 1.0.0](https://github.com/Hiosdra/ci-control/blob/8dac8f3acc5b6fdb944f32f1ca8cedd410a00081/CLA.md) also lets the project owner release CI Control under other terms, including paid closed-source ones. Read it and the [contributor privacy notice](https://github.com/Hiosdra/ci-control/blob/32c2dacc8a40a76da2460873a3b316e586a15622/CONTRIBUTOR_PRIVACY.md) before you contribute.
 

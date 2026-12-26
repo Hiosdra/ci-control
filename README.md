@@ -14,6 +14,8 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://hiosdra.github.io/ci-control/">Try the live demo</a></strong> ·
+  <a href="https://github.com/Hiosdra/ci-control/releases/latest">Latest release</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#daily-workflow">Daily workflow</a> ·
   <a href="#logs">Logs</a> ·
@@ -29,7 +31,9 @@ _All screenshots use a fictional organization called Northstar, with synthetic r
 
 ## Quick start
 
-Install [Node.js 24](https://nodejs.org/) with npm. Try the read-only demo with synthetic data before connecting GitHub. It runs on [127.0.0.1:4320](http://127.0.0.1:4320) without credentials or Docker.
+[Open the interactive demo](https://hiosdra.github.io/ci-control/) in your browser. It runs entirely on synthetic data without a login or installation.
+
+To run the same demo locally, install [Node.js 24](https://nodejs.org/) with npm. Open [127.0.0.1:4320](http://127.0.0.1:4320) after starting the demo. No credentials or Docker are required.
 
 ~~~bash
 git clone https://github.com/Hiosdra/ci-control.git
