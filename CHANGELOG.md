@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Opened external contributions and separated pull request and comment checks for the contributor agreement.
+- Updated the build tools to Vite 8 and TypeScript 7 and aligned Node.js types with Node.js 24.
+- Updated GitHub Actions and grouped future dependency updates.
+- Made the log navigation test wait for both errors before selecting the next one.
+
 ## 0.1.0
 
 - Combined running and queued jobs into one scrolling column.
