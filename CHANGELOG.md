@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- Combined running and queued jobs into one scrolling column.
+- Added contributor agreement documentation and automated checks for the opt-in workflow.
 - Added first-login guidance, local diagnostics and a static demo for project sites.
 - Added an offline sample dashboard and end-to-end browser tests.
 - Made GitHub actions and local runner management separate opt-ins.

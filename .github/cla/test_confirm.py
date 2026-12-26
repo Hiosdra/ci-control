@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import confirm
@@ -14,6 +15,19 @@ config = {"tools": {"9": "tool@x.test"}, "owner_id": "71", "privacy": "https://g
 
 
 class Confirmation(unittest.TestCase):
+    def test_release_documents_match_the_gate(self):
+        folder = Path(__file__).resolve().parent
+        root = folder.parents[1]
+        gate = json.loads((folder / "gate.json").read_text(encoding="utf-8"))
+        guide = (root / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        terms = (root / "CLA.md").read_text(encoding="utf-8")
+        self.assertIn(gate["terms"], guide)
+        self.assertIn(gate["privacy"], guide)
+        self.assertIn(gate["privacy"], terms)
+        self.assertIn("CLA / PR confirmation " + gate["version"], guide)
+        for document in (guide, terms):
+            self.assertIn("/cla " + gate["version"], document)
+
     def verify(self, commits, comments, expected="failure", version="0.1.0"):
         self.assertEqual(confirm.evaluate(pr, commits, comments, version)[0], expected)
 

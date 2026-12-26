@@ -22,7 +22,7 @@ test("demo blocks writes and pins across columns", async ({
 test("navigate errors, restore focus and inspect performance", async ({
   page,
 }) => {
-  const preview = page.locator(".failure-preview button").first();
+  const preview = page.getByRole("button", { name: /Expected focus on the active workspace/ });
   await preview.click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.locator(".log-row[aria-current]")).toContainText(
@@ -121,7 +121,8 @@ if (process.env.UPDATE_DOCS === "1") {
       });
     };
     await page.setViewportSize({ width: 1520, height: 820 });
-    await expect(page.locator(".failure-preview button").first()).toBeVisible();
+    const preview = page.getByRole("button", { name: /Expected focus on the active workspace/ });
+    await expect(preview).toBeVisible();
     await capture("overview");
     for (const mobile of [false, true]) {
       await page.setViewportSize(
@@ -132,7 +133,7 @@ if (process.env.UPDATE_DOCS === "1") {
       await expect(page.locator(".runner-line")).toHaveCount(3);
       await capture("runners" + suffix);
       await page.keyboard.press("Escape");
-      await page.locator(".failure-preview button").first().click();
+      await preview.click();
       await page.getByRole("button", { name: "Next", exact: true }).click();
       await capture("logs" + suffix);
       await page.keyboard.press("Escape");
