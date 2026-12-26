@@ -2,8 +2,6 @@ name: Check CLA confirmation
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review, edited]
-  issue_comment:
-    types: [created, edited, deleted]
   workflow_dispatch:
     inputs:
       number:
@@ -13,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
   issues: write
   statuses: write
 
@@ -22,12 +20,11 @@ jobs:
     if: >-
       github.repository == 'Hiosdra/ci-control' &&
       github.event.repository.visibility == 'public' &&
-      vars.CLA_ENABLED == 'true' &&
-      (github.event_name != 'issue_comment' || github.event.issue.pull_request)
+      vars.CLA_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: cla-confirm-${{ github.event.number || github.event.issue.number || inputs.number }}
+      group: cla-confirm-${{ github.event.number || inputs.number }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
@@ -38,4 +35,4 @@ jobs:
       - run: python3 -I .github/cla/confirm.py
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.number || github.event.issue.number || inputs.number }}
+          PR_NUMBER: ${{ github.event.number || inputs.number }}
