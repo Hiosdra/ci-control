@@ -23,9 +23,9 @@ Confirm the demo loads, pin a PR, open a log and check that write controls are d
 
 ## Contributor checks
 
-Keep external merges paused until the following checks have been verified. The [signing form](https://cla-assistant.io/Hiosdra/ci-control) uses the [CI Control agreement](https://gist.github.com/Hiosdra/ec821a9de4a69f1e88730e4d06ca7b56). Keep signing records private.
+The [signing form](https://cla-assistant.io/Hiosdra/ci-control) uses the [CI Control agreement](https://gist.github.com/Hiosdra/ec821a9de4a69f1e88730e4d06ca7b56). Keep signing records private.
 
 1. For each new agreement version compare the signing text with the exact terms and privacy notice linked in [gate.json](../.github/cla/gate.json). Check the contact and export process in the [privacy notice](../CONTRIBUTOR_PRIVACY.md).
-2. Confirm that CLA_ENABLED is true. Use a test PR from a consenting external contributor to verify that both checks block an unsigned change. Verify the separate signature and unedited confirmation comment. Check that removing the comment revokes the confirmation and a new author needs a separate confirmation.
-3. Compare the actual status names and providers with the disabled ruleset. Verify handling of owner and Dependabot changes. Required checks can also block direct pushes. Confirm the intended owner workflow before enabling enforcement. Keep the existing history protection active.
-4. Only after both checks work, activate the contributor ruleset, announce activation in CONTRIBUTING.md and retest on a fresh pull request. Keep third-party signing records private.
+2. Confirm that CLA_ENABLED is true. Keep the pull_request_target policy scoped to cla-confirm.yml. Both workflows must run only trusted code from the workflow revision.
+3. Use the [isolated sandbox](https://github.com/Hiosdra/ci-control-cla-sandbox) for simulated signatures. Check that removing the confirmation blocks merging and that posting a fresh confirmation restores it. Verify the first external fork separately.
+4. The Contributor agreements ruleset requires both statuses on master. Repository administrators can bypass it for direct maintenance. Check both statuses manually before merging external work. Keep history protection separate and active without exemptions.
