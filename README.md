@@ -5,7 +5,7 @@
 <h1 align="center">CI Control</h1>
 <p align="center">
   <a href="https://www.npmjs.com/package/ci-control"><img alt="npm version" src="https://img.shields.io/npm/v/ci-control?logo=npm"></a>
-  <a href="https://www.npmjs.com/package/ci-control"><img alt="Monthly npm downloads" src="https://img.shields.io/npm/dm/ci-control"></a>
+  <a href="https://hiosdra.github.io/ci-control/demo/"><img alt="Try the live demo" src="https://img.shields.io/badge/demo-try_live-16765f"></a>
   <a href="https://github.com/Hiosdra/ci-control/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Hiosdra/ci-control/actions/workflows/ci.yml/badge.svg?branch=master"></a>
   <a href="LICENSE"><img alt="AGPL v3 only" src="https://img.shields.io/badge/license-AGPL--3.0--only-177c69"></a>
   <img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/tested-Windows%20%7C%20macOS%20%7C%20Linux-31688e">
