@@ -2,7 +2,7 @@
 
 Use Node.js 24 and npm. Fork the repository, create a branch, run `npm ci` and start `npm run demo`. The demo uses fictional repositories and does not require credentials.
 
-Before opening a pull request, run the following checks.
+Pull requests into `master` must pass the contributor checks, secret scan and verification jobs on Linux, Windows and macOS, along with both CLA statuses. Before opening a pull request, run the following checks.
 
 ```bash
 npm run typecheck

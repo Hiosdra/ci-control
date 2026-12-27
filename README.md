@@ -248,14 +248,6 @@ The UI lives in [src](src), GitHub and Docker integrations in [server](server), 
 - The demo uses a fixed set of jobs. It cannot run workflows or manage Docker.
 - CI tests browser behavior in Chromium. Runner tests simulate GitHub and Docker.
 
-## Roadmap
-
-See the [project roadmap](ROADMAP.md) for priorities, proposed improvements and ways to give feedback.
-
-- Explain which GitHub permissions are missing for each unavailable feature.
-- Add more browser coverage for keyboard navigation and narrow screens.
-- Explore disposable runner workspaces for trusted projects.
-
 ## Project information
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [GNU AGPL v3 only](LICENSE)
