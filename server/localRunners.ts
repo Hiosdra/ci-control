@@ -9,11 +9,11 @@ import type {
   LocalRunnerContainer,
   LocalRunnersState,
 } from "../shared/types.js";
-import { PROJECT_ROOT } from "./env.js";
+import { APP_ROOT, PROJECT_ROOT } from "./env.js";
 import { resolveGitHubToken } from "./github.js";
 
 const execFileAsync = promisify(execFile);
-const COMPOSE_FILE = path.join(PROJECT_ROOT, "docker-compose.runners.yml");
+const COMPOSE_FILE = path.join(APP_ROOT, "docker-compose.runners.yml");
 const SETTINGS_FILE = path.join(PROJECT_ROOT, "data", "runner-settings.json");
 const MAX_LOCAL_RUNNERS = 5;
 const AUTO_SCALE_COOLDOWN_MS = 20_000;

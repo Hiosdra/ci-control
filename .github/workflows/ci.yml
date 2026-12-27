@@ -39,7 +39,9 @@ jobs:
       - run: npm run doctor
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build:package
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:package
       - run: npm run build
       - run: npm run build:demo
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

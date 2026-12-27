@@ -54,7 +54,7 @@ mock.module("node:child_process", {
   },
 });
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "ci-control-test-"));
-mock.module("./env.js", { namedExports: { PROJECT_ROOT: root, loadDotEnv: () => {} } });
+mock.module("./env.js", { namedExports: { APP_ROOT: root, PROJECT_ROOT: root, loadDotEnv: () => {} } });
 
 mock.method(globalThis, "fetch", async (url: string, init: { method?: string; body?: string } = {}) => {
   if (url.endsWith("/registration-token")) return Response.json({ token: "t" });

@@ -1,7 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { loadDotEnv, PROJECT_ROOT } from "./env.js";
+import { loadDotEnv, APP_ROOT } from "./env.js";
 import { loadReposConfig, settings } from "./repos.js";
 import { GitHubPoller, HttpStatusError } from "./github.js";
 import {
@@ -17,7 +17,7 @@ loadDotEnv();
 
 const PORT = Number(process.env.PORT ?? 4319);
 const POLL_INTERVAL_MS = Number(process.env.POLL_INTERVAL_MS ?? 15000);
-const DIST_DIR = path.join(PROJECT_ROOT, "dist");
+const DIST_DIR = path.join(APP_ROOT, "dist");
 
 const ALLOWED_HOSTS = new Set([
   `127.0.0.1:${PORT}`,
@@ -314,6 +314,12 @@ poller.subscribe((snapshot) => {
 
 poller.start();
 
+server.on("error", (error: NodeJS.ErrnoException) => {
+  console.error(error.code === "EADDRINUSE"
+    ? `Port ${PORT} is in use. Set PORT to another port and try again.`
+    : error.message);
+  process.exit(1);
+});
 server.listen(PORT, "127.0.0.1", () => {
   console.log(`[CI Control] Server listening on http://127.0.0.1:${PORT}`);
   console.log(`[CI Control] Loaded ${repos.length} configured repositories`);

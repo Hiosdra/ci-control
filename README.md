@@ -33,7 +33,18 @@ _All screenshots use a fictional organization called Northstar, with synthetic r
 
 [Open the interactive demo](https://hiosdra.github.io/ci-control/) in your browser. It runs entirely on synthetic data without a login or installation.
 
-To run the same demo locally, install [Node.js 24](https://nodejs.org/) with npm. Open [127.0.0.1:4320](http://127.0.0.1:4320) after starting the demo. No credentials or Docker are required.
+With [Node.js 24](https://nodejs.org/) and npm, run the prebuilt dashboard without cloning this repository.
+
+~~~bash
+npx ci-control
+~~~
+
+Open [127.0.0.1:4319](http://127.0.0.1:4319). Sign in with [GitHub CLI](https://cli.github.com/) using `gh auth login`, then select **Check connection**. Press Ctrl+C to stop the server.
+
+To try sample data without GitHub or Docker, run `npx ci-control --demo` and open [127.0.0.1:4320](http://127.0.0.1:4320). Use `npx ci-control --doctor` to check your setup.
+
+<details>
+<summary>Run the demo from source</summary>
 
 ~~~bash
 git clone https://github.com/Hiosdra/ci-control.git
@@ -41,6 +52,8 @@ cd ci-control
 npm ci
 npm run demo
 ~~~
+
+</details>
 
 ### Take a tour
 
@@ -57,7 +70,7 @@ To serve the interactive demo from a static site, run `npm run build:demo` and s
 
 ### Connect GitHub
 
-Install [GitHub CLI](https://cli.github.com/) and run these commands from the same directory.
+If you installed from source, run these commands from the project directory.
 
 ~~~bash
 gh auth login
@@ -152,7 +165,9 @@ The same commands are available through `npm run runners:1`, `npm run runners:2`
 
 ## Configuration
 
-GitHub CLI authentication is enough to get started. Put optional overrides in your local `.env` file.
+GitHub CLI authentication is enough to get started. The npx command stores settings and history in `~/.ci-control` (`%USERPROFILE%\.ci-control` on Windows). Source installs use the project directory. Set `CI_CONTROL_HOME` in your shell to choose a different directory.
+
+Place optional `.env`, `ci.local.json` and `repos.json` files in that directory. The CLI ignores configuration files in the folder you launch it from.
 
 | Variable | Purpose |
 | --- | --- |
@@ -189,9 +204,9 @@ Copy [ci.example.json](ci.example.json) to <code>ci.local.json</code> and restar
 
 ### Troubleshooting
 
-Run **npm run doctor** from the project directory to check local prerequisites, configuration and local write settings. This prints no tokens. After signing in with GitHub CLI, select **Check connection**. Restart the server after changing environment files.
+Run `npx ci-control --doctor` or `npm run doctor` from a source checkout to check local prerequisites, configuration and local write settings. This prints no tokens. After signing in with GitHub CLI, select **Check connection**. Restart the server after changing environment files.
 
-An account with no accessible repositories starts with empty lists. To see example jobs, run **npm run demo** in a second terminal.
+An account with no accessible repositories starts with empty lists. To see example jobs, run `npx ci-control --demo` in a second terminal.
 
 - **Missing organization or private repository** — Check `gh auth status`, repository access, the `read:org` scope and organization SSO authorization.
 - **Unknown runner state** — Check permission to list organization runners. Job data alone cannot confirm idle capacity.

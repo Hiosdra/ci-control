@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Added a prebuilt CLI for the live dashboard, offline demo and setup diagnostics.
+- Kept CLI settings and history in a per-user directory across package upgrades.
+
 ## 0.1.1
 
 - Opened external contributions and separated pull request and comment checks for the contributor agreement.

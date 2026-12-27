@@ -4,6 +4,9 @@ CI Control is [public](https://github.com/Hiosdra/ci-control). Keep the separate
 
 ## Verify the candidate
 
+- Run `npm run build:package` and `npm run test:package`. Inspect the file list from `npm pack ./npm-package` and publish the reviewed tarball from the maintainer's personal npm account. The repository root stays private to npm.
+- Verify `npx ci-control@latest --version` and `npx ci-control@latest --demo` from a clean directory.
+
 - Check the release commit on all three platforms and inspect the secret scan.
 - With a fresh GitHub account, follow the README sign-in flow. Check the empty dashboard and confirm that the account sees only repositories it can access. Leave both write flags off.
 - Check the draft release target against the tested commit.

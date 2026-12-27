@@ -1,10 +1,12 @@
 {
   "name": "ci-control",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
+    "build:package": "node scripts/package.mjs && tsc -p tsconfig.package.json",
+    "test:package": "node scripts/test-package.mjs",
     "doctor": "tsx server/doctor.ts",
     "build:demo": "vite build --config demo/vite.config.mjs",
     "demo": "npm run build && node demo/server.mjs",

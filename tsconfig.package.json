@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "npm-package",
+    "types": ["node"]
+  },
+  "include": ["server/index.ts", "server/doctor.ts"]
+}
