@@ -12,5 +12,9 @@ repos.json
 playwright-report/
 test-results/
 dist-demo/
+dist-site/
+/promotion/
+/site/media/
+/scripts/record-tours.mjs
 npm-package/
 ci-control-*.tgz

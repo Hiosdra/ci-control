@@ -16,7 +16,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://hiosdra.github.io/ci-control/">Try the live demo</a></strong> ·
+  <strong><a href="https://hiosdra.github.io/ci-control/demo/">Try the live demo</a></strong> ·
+  <a href="https://hiosdra.github.io/ci-control/#tour">Product tour</a> ·
   <a href="https://github.com/Hiosdra/ci-control/releases/latest">Latest release</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#daily-workflow">Daily workflow</a> ·
@@ -33,7 +34,7 @@ _All screenshots use a fictional organization called Northstar, with synthetic r
 
 ## Quick start
 
-[Open the interactive demo](https://hiosdra.github.io/ci-control/) in your browser. It runs entirely on synthetic data without a login or installation.
+[Open the interactive demo](https://hiosdra.github.io/ci-control/demo/) in your browser. It runs entirely on synthetic data without a login or installation.
 
 With [Node.js 24](https://nodejs.org/) and npm, run the prebuilt dashboard without cloning this repository.
 
@@ -248,6 +249,8 @@ The UI lives in [src](src), GitHub and Docker integrations in [server](server), 
 - CI tests browser behavior in Chromium. Runner tests simulate GitHub and Docker.
 
 ## Roadmap
+
+See the [project roadmap](ROADMAP.md) for priorities, proposed improvements and ways to give feedback.
 
 - Explain which GitHub permissions are missing for each unavailable feature.
 - Add more browser coverage for keyboard navigation and narrow screens.

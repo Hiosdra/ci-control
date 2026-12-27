@@ -5,6 +5,9 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
+    "build:site": "npm run build:demo && node scripts/build-site.mjs",
+    "preview:site": "npm run build:site && vite preview --config demo/vite.config.mjs --outDir dist-site --host 127.0.0.1 --port 4322 --strictPort",
+    "test:site": "node scripts/test-site.mjs",
     "build:package": "node scripts/package.mjs && tsc -p tsconfig.package.json",
     "test:package": "node scripts/test-package.mjs",
     "doctor": "tsx server/doctor.ts",

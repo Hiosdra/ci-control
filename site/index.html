@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI Control — Local GitHub Actions dashboard across repositories</title>
+<meta name="description" content="Track pull requests, queued jobs, failed steps and self-hosted runners across GitHub repositories. Try CI Control in your browser or run it locally with npx.">
+<meta name="theme-color" content="#090e16">
+<link rel="canonical" href="https://hiosdra.github.io/ci-control/">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CI Control — GitHub Actions across repos">
+<meta property="og:description" content="Find the job blocking your pull request. Open the failing step, inspect the queue and compare runners in one local dashboard.">
+<meta property="og:url" content="https://hiosdra.github.io/ci-control/">
+<meta property="og:image" content="https://hiosdra.github.io/ci-control/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="CI Control showing pull requests, running jobs and a queue for sample repositories.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CI Control — A local GitHub Actions dashboard">
+<meta name="twitter:description" content="Track pull requests, queues and failures across repositories. Try the interactive demo.">
+<meta name="twitter:image" content="https://hiosdra.github.io/ci-control/social-preview.png">
+<link rel="stylesheet" href="./style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CI Control","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","url":"https://hiosdra.github.io/ci-control/","downloadUrl":"https://www.npmjs.com/package/ci-control","license":"https://github.com/Hiosdra/ci-control/blob/master/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header><nav aria-label="Main"><a class="brand" href="./"><img src="./favicon.svg" alt="" width="36" height="36">CI Control</a><a href="#tour">Tour</a><a href="#faq">FAQ</a><a class="git" href="https://github.com/Hiosdra/ci-control">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<svg class="lines" viewBox="0 0 1440 410" fill="none" aria-hidden="true">
+<defs><g id="paths" stroke-width="2"><path d="M0 94H106L200 188H274L313 227" stroke="#38bdf8"/><path d="M0 281H161L215 227H313" stroke="#10b981"/><path d="M0 343H100L162 281" stroke="#f59e0b"/><g fill="#090e16" stroke-width="4"><circle cx="106" cy="94" r="7" stroke="#38bdf8"/><circle cx="100" cy="343" r="7" stroke="#f59e0b"/><circle cx="313" cy="227" r="8" stroke="#10b981"/></g></g></defs>
+<use href="#paths"/><use href="#paths" transform="translate(1440 0) scale(-1 1)"/></svg>
+<p class="eyebrow">Open source · GitHub Actions</p>
+<h1>Every repo.<br><em>One CI dashboard.</em></h1>
+<p class="intro">See what’s running, what’s waiting and which step failed.<br>Follow a pull request across jobs without switching tabs.</p>
+<div class="actions"><a class="cta" href="./demo/">Try live demo <span>→</span></a><button type="button" aria-label="Copy npx ci-control" id="copy"><code>npx ci-control</code><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button></div>
+<p class="hint" role="status">No login for the demo · Node.js 24 for local use</p>
+</section>
+<section id="tour" aria-label="Product tours">
+<div class="switch" aria-label="Choose a walkthrough" role="group">
+<button aria-pressed="true" data-id="overview">Dashboard</button>
+<button aria-pressed="false" data-id="logs">Failure logs</button>
+<button aria-pressed="false" data-id="runners">Runners</button>
+</div>
+<a id="preview" href="screenshots/overview.png"><img width="1520" height="820" src="screenshots/overview.png" alt="Dashboard screenshot at full size" aria-describedby="summary"></a>
+<p id="summary" aria-live="polite">Pin Console #284 to filter all three columns. Open its failed step, then unpin and use Radar to spot recurring slowdowns.</p>
+</section>
+<section class="features">
+<div><small>01 / Triage</small><h2>Start with the blocked PR.</h2><p>Filter to your pull requests and pin one to see its active jobs, queue and failures together.</p></div>
+<div><small>02 / Debug</small><h2>Skip to the error.</h2><p>Read the failure preview, jump between errors and copy the surrounding lines for a teammate.</p></div>
+<div><small>03 / Capacity</small><h2>Check the queue.</h2><p>Compare runner pools in Radar. On your own machine, opt in to scaling local Docker runners as demand changes.</p></div>
+</section>
+<section id="faq"><div><p class="eyebrow">Getting started</p><h2>Before you run it</h2></div>
+<div>
+<details open><summary>Where does my data go?</summary><p>The local dashboard connects to GitHub using your credentials. Configuration and job history stay in <code>~/.ci-control</code> by default. The browser demo uses fictional repositories and never needs your token.</p></details>
+<details><summary>How do I connect my repositories?</summary><p>Install Node.js 24 and GitHub CLI. Run <code>gh auth login</code>, then <code>npx ci-control</code>. Open <a href="http://127.0.0.1:4319">127.0.0.1:4319</a>. Run <code>npx ci-control --doctor</code> to check your setup.</p></details>
+<details><summary>Can it change my workflows?</summary><p>GitHub writes and local runner management are disabled by default. Each has a separate opt-in. Read the <a href="https://github.com/Hiosdra/ci-control/blob/master/SECURITY.md">security guide</a> before enabling either.</p></details>
+<details><summary>Do I need Docker?</summary><p>Only for local runner management. You can follow GitHub-hosted jobs and inspect logs without it. Try <code>npx ci-control --demo</code> for a local tour with sample data.</p></details>
+<details><summary>How accurate are the time estimates?</summary><p>CI Control uses the median duration of successful runs. Estimates appear once enough history is available. Polling can delay updates, and logs can be truncated.</p></details>
+</div></section>
+</main>
+<footer><span>CI Control · AGPL-3.0-only</span><a href="https://www.npmjs.com/package/ci-control">npm ↗</a><a href="https://github.com/Hiosdra/ci-control">Source ↗</a><a href="./demo/">Live demo →</a></footer>
+<script src="site.js"></script>
+</body></html>

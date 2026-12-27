@@ -14,10 +14,10 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run build:demo
+      - run: npm run build:site
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist-demo
+          path: dist-site
   deploy:
     needs: build
     runs-on: ubuntu-latest
