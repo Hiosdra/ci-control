@@ -1,0 +1,61 @@
+name: Publish npm package
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'Hiosdra/ci-control' && (github.event_name == 'workflow_dispatch' || !github.event.release.prerelease)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify release source and version
+        if: github.event_name == 'release'
+        run: |
+          git merge-base --is-ancestor HEAD origin/master
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:package
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:package
+      - run: |
+          mkdir release
+          npm pack ./npm-package --pack-destination release
+          npm publish release/*.tgz --ignore-scripts --access public --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: release/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v5
+        with:
+          name: npm-package
+      - run: npm publish "./ci-control-${GITHUB_REF_NAME#v}.tgz" --ignore-scripts --access public --provenance

@@ -4,9 +4,7 @@ CI Control is [public](https://github.com/Hiosdra/ci-control). Keep the separate
 
 ## Verify the candidate
 
-- Run `npm run build:package` and `npm run test:package`. Inspect the file list from `npm pack ./npm-package` and publish the reviewed tarball from the maintainer's personal npm account. The repository root stays private to npm.
-- Verify `npx ci-control@latest --version` and `npx ci-control@latest --demo` from a clean directory.
-
+- Update the version in both npm manifests and add a changelog entry. Run **Publish npm package** manually on master to build, test and dry-run the package without publishing it.
 - Check the release commit on all three platforms and inspect the secret scan.
 - With a fresh GitHub account, follow the README sign-in flow. Check the empty dashboard and confirm that the account sees only repositories it can access. Leave both write flags off.
 - Check the draft release target against the tested commit.
@@ -22,7 +20,12 @@ npm run doctor
 npm run demo
 ~~~
 
-Confirm the demo loads, pin a PR, open a log and check that write controls are disabled. Publish the reviewed release draft.
+Confirm the demo loads, pin a PR, open a log and check that write controls are disabled.
+
+## Publish
+
+- Publish a stable GitHub release tagged `vX.Y.Z` from the tested master commit. The tag must match the package version. The release triggers `.github/workflows/publish.yml`. Only the publish job receives OIDC access. Keep the npm trusted publisher set to `Hiosdra/ci-control` and `publish.yml`.
+- After npm processing finishes, verify `npx ci-control@latest --version` and `npx ci-control@latest --demo` from a clean directory. If publication fails, check the registry before rerunning the failed job. Published versions are immutable.
 
 ## Contributor checks
 
