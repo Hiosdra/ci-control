@@ -48,6 +48,19 @@ test("mobile navigation and runner status", async ({ page }) => {
   await expect(page.locator(".menu-segmented button").first()).toBeDisabled();
 });
 
+test("offline Docker hides runner indicators without a warning", async ({ page }) => {
+  await page.route("**/api/local-runners", async route => {
+    const data = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...data, dockerAvailable: false, dockerOffline: true, containers: [], runningCount: 0 } });
+  });
+  await page.reload();
+  const trigger = page.getByTitle("Local runners. Docker is offline");
+  await expect(trigger.locator('[aria-label="Docker is offline"]')).toBeVisible();
+  await expect(trigger.locator(".runner-pip, .menu-tag, .lucide-triangle-alert")).toHaveCount(0);
+  await trigger.click();
+  await expect(page.getByText("Docker is offline", { exact: true })).toBeVisible();
+});
+
 test("approval explains the risk and can be canceled", async ({ page }) => {
   await page.route("**/api/stream", async (route) => {
     const state = await (await page.request.get("/api/state")).json();

@@ -588,9 +588,14 @@ export async function getLocalRunnersStatus(includeStats = true): Promise<LocalR
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    // Missing daemon socket/pipe is expected while Docker Desktop is stopped.
+    // Keep permission failures, missing CLI and other errors visible.
+    const dockerOffline = /dockerDesktop(?:Linux|Windows)Engine|pipe[\\/]docker_engine|docker\.sock/i.test(msg)
+      && /cannot find the file|no such file or directory|connection refused|nie można odnaleźć określonego pliku/i.test(msg);
     return {
       organization: runnerOrganization(),
       dockerAvailable: false,
+      dockerOffline,
       runningCount: 0,
       targetCount: autoDrain.enabled ? autoDrain.maxRunners : 0,
       containers: [],
@@ -600,7 +605,7 @@ export async function getLocalRunnersStatus(includeStats = true): Promise<LocalR
       totalMemUsedMiB: null,
       totalMemLimitMiB: null,
       autoDrain: getAutoDrainSnapshot(),
-      error: msg.includes("ENOENT") ? "Docker is missing or not in PATH." : msg,
+      error: dockerOffline ? "Docker is offline." : msg.includes("ENOENT") ? "Docker is missing or not in PATH." : msg,
     };
   }
 }

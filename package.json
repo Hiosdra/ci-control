@@ -19,7 +19,7 @@
     "start": "npm run build && tsx server/index.ts",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --experimental-test-module-mocks --test server/localRunners.test.ts src/activity.test.ts",
+    "test": "node --import tsx --experimental-test-module-mocks --test server/github.test.ts server/localRunners.test.ts src/activity.test.ts",
     "runners:1": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 up 1",
     "runners:2": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 up 2",
     "runners:down": "powershell -ExecutionPolicy Bypass -File ./runners.ps1 down",

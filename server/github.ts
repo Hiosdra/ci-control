@@ -120,6 +120,7 @@ const OTHER_ACTIVE_WINDOW_MS = 14 * 24 * 3600_000;
 interface CacheEntry<T> {
   etag: string | null;
   data: T;
+  checkedAt: number;
 }
 
 const ACTIVE_STATUSES = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
@@ -127,6 +128,7 @@ const FAILURE_CONCLUSIONS = new Set(["failure", "timed_out", "startup_failure"])
 const MAX_ETAG_CACHE = 500;
 const MAX_OBSERVED_RUNNERS = 100;
 const MAX_LOG_BYTES = 512 * 1024;
+const RECENT_RUNS = 20;
 
 export class HttpStatusError extends Error {
   statusCode: number;
@@ -452,7 +454,10 @@ export class GitHubPoller {
     const rem = res.headers.get("x-ratelimit-remaining");
     const lim = res.headers.get("x-ratelimit-limit");
     const rst = res.headers.get("x-ratelimit-reset");
-    if (rem && lim && rst) {
+    // Search has a separate, much smaller quota. Its healthy remaining
+    // count must not pause all repository polling after every discovery.
+    const resource = res.headers.get("x-ratelimit-resource");
+    if (rem && lim && rst && (!resource || resource === "core")) {
       const remaining = Number(rem);
       const resetMs = Number(rst) * 1000;
       this.rateLimit = {
@@ -487,6 +492,7 @@ export class GitHubPoller {
     }
 
     if (res.status === 304 && cached) {
+      cached.checkedAt = Date.now();
       return { status: 304, data: cached.data as T };
     }
 
@@ -507,6 +513,7 @@ export class GitHubPoller {
     const data = (await res.json()) as T;
     if (options.useEtag) {
       this.setEtagCache(apiPath, {
+        checkedAt: Date.now(),
         etag: res.headers.get("etag"),
         data,
       });
@@ -579,7 +586,7 @@ export class GitHubPoller {
         const owner = repo.fullName.split("/")[0];
         const [runsRes, pullsRes] = await Promise.all([
           this.ghFetch<{ workflow_runs: GhRun[] }>(
-            `/repos/${repo.fullName}/actions/runs?per_page=20`,
+            `/repos/${repo.fullName}/actions/runs?per_page=${RECENT_RUNS}`,
             { useEtag: true }
           ),
           this.ghFetch<GhPull[]>(
@@ -599,8 +606,36 @@ export class GitHubPoller {
           }
         }
 
-        const runs = runsRes.data?.workflow_runs ?? [];
+        const recent = runsRes.data?.workflow_runs ?? [];
         const pulls = pullsRes.data ?? [];
+        // A busy repository can evict an entire PR (or part of its workflow
+        // set) from the recent feed. Keep that feed intact for the history panels.
+        const byId = new Map(recent.map(run => [run.id, run]));
+        if (recent.length === RECENT_RUNS && runsRes.status < 400) {
+          const covered = new Set(recent.map(run => run.head_sha));
+          covered.delete(recent[recent.length - 1].head_sha);
+          const missing = [...new Set(pulls.map(pr => pr.head.sha))].filter(sha => !covered.has(sha));
+          await runWithConcurrency(missing, 2, async sha => {
+            const path = `/repos/${repo.fullName}/actions/runs?head_sha=${encodeURIComponent(sha)}&per_page=100`;
+            const cached = this.etagCache.get(path) as CacheEntry<{ workflow_runs: GhRun[] }> | undefined;
+            const reuse = cached && !forceOrgRetry && Date.now() - cached.checkedAt < OTHER_DISCOVERY_INTERVAL_MS
+              && cached.data.workflow_runs.every(run => run.status === "completed");
+            let extra = cached?.data.workflow_runs ?? [];
+            try {
+              if (!reuse && Date.now() >= this.backoffUntilMs) {
+                const result = await this.ghFetch<{ workflow_runs: GhRun[] }>(path, { useEtag: true });
+                if (result.status >= 400) throw new Error(result.errorMessage ?? `HTTP ${result.status}`);
+                extra = result.data?.workflow_runs ?? [];
+              }
+            } catch (error) {
+              pollErrors.push(`${repo.name} CI (${sha.slice(0, 7)}): ${error}`);
+            }
+            for (const run of extra) {
+              if (run.head_sha === sha && !byId.has(run.id)) byId.set(run.id, run);
+            }
+          });
+        }
+        const runs = [...byId.values()].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id);
 
         const prByNumber = new Map<number, PrContext>();
         const prByHeadSha = new Map<string, PrContext>();
@@ -666,10 +701,10 @@ export class GitHubPoller {
 
         // Fetch jobs for active runs + recent failed runs + recent success runs (cached permanently for perf baselines)
         const activeRuns = runs.filter((r) => ACTIVE_STATUSES.has(r.status));
-        const failedRunsRaw = runs
+        const failedRunsRaw = recent
           .filter((r) => r.status === "completed" && r.conclusion && FAILURE_CONCLUSIONS.has(r.conclusion))
           .slice(0, 6);
-        const successRunsRaw = runs
+        const successRunsRaw = recent
           .filter((r) => r.status === "completed" && r.conclusion === "success")
           .slice(0, 4);
 
@@ -953,14 +988,9 @@ export class GitHubPoller {
 
         // Build Open PR items with live CI rollup
         const openPrs: OpenPrItem[] = pulls.map((pr) => {
-          const matchingRuns = runs.filter(
-            (r) =>
-              r.pull_requests?.some((p) => p.number === pr.number) ||
-              r.head_sha === pr.head.sha ||
-              (r.head_branch === pr.head.ref &&
-                pr.head.ref !== "master" &&
-                pr.head.ref !== "main")
-          );
+          // A branch and PR number survive new pushes. Only the current
+          // revision can supply a passing check or a rerun action.
+          const matchingRuns = runs.filter(r => r.head_sha === pr.head.sha);
           const latestPerWf = new Map<number, GhRun>();
           for (const r of matchingRuns) {
             const prev = latestPerWf.get(r.workflow_id);
@@ -969,8 +999,9 @@ export class GitHubPoller {
             }
           }
           const latestList = Array.from(latestPerWf.values());
-          const prRunningJobs = activeJobs.filter((j) => j.pr?.number === pr.number).length;
-          const prQueuedJobs = queuedJobs.filter((j) => j.pr?.number === pr.number).length;
+          const currentRuns = new Set(latestList.map(run => run.id));
+          const prRunningJobs = activeJobs.filter(j => currentRuns.has(j.runId)).length;
+          const prQueuedJobs = queuedJobs.filter(j => currentRuns.has(j.runId)).length;
           const prFailedRuns = latestList
             .filter((r) => r.status === "completed" && r.conclusion && FAILURE_CONCLUSIONS.has(r.conclusion))
             .map((r) => ({ id: r.id, workflowName: r.name, htmlUrl: r.html_url }));

@@ -203,6 +203,7 @@ export interface AutoDrainState {
 export interface LocalRunnersState {
   organization: string | null;
   dockerAvailable: boolean;
+  dockerOffline?: boolean;
   runningCount: number;
   /** Selected number: the upper limit when Auto is on, the wanted count otherwise. */
   targetCount: number;

@@ -19,6 +19,7 @@ import {
   GitPullRequest,
   LoaderCircle,
   Pin,
+  PowerOff,
   RefreshCw,
   RotateCcw,
   Search,
@@ -1621,9 +1622,11 @@ export function App() {
       .sort((a, b) => a.runnerName.localeCompare(b.runnerName));
   }, [localRunners, snapshot?.runners, stale, connected, runnerError]);
 
+  const dockerOffline = !runnerError && localRunners?.dockerOffline;
   const runnersSummary = (() => {
     if (runnerError) return "Could not refresh runners";
     if (!localRunners) return "Checking…";
+    if (dockerOffline) return "Docker is offline";
     if (!localRunners.dockerAvailable) return "Docker unavailable";
     const busy = localRunnerRows.filter((runner) => runner.busy).length;
     return `Running: ${localRunners.runningCount}${busy > 0 ? `, busy: ${busy}` : ""}`;
@@ -1714,7 +1717,9 @@ export function App() {
             title={`Local runners. ${runnersSummary}`}
             trigger={
               <>
-                {runnerError || localRunners?.dockerAvailable === false ? (
+                {dockerOffline ? (
+                  <PowerOff size={14} color="var(--text-muted)" aria-label="Docker is offline" />
+                ) : runnerError || localRunners?.dockerAvailable === false ? (
                   <AlertTriangle size={13} color="var(--queue)" />
                 ) : busyAction.scaleRunners || !localRunners ? (
                   <LoaderCircle size={13} className="spin" aria-hidden="true" />
@@ -1722,6 +1727,7 @@ export function App() {
                   <Server size={13} aria-hidden="true" />
                 )}
                 Runners
+                {localRunners?.dockerAvailable && <>
                 <span className="runner-pips" aria-hidden="true">
                   {localRunnerRows.map((runner) => (
                     <span key={runner.id} className={`runner-pip ${runner.phase}`} />
@@ -1733,6 +1739,7 @@ export function App() {
                 </span>
                 {localRunners?.autoDrain.enabled && <span className="menu-tag">Auto</span>}
                 {localRunners?.fatEnabled && <span className="menu-tag">Fat</span>}
+                </>}
                 <ChevronDown size={12} aria-hidden="true" />
               </>
             }
@@ -1748,7 +1755,7 @@ export function App() {
               <button
                 type="button"
                 aria-pressed={localRunners?.dockerAvailable && localRunners.targetCount === 0}
-                disabled={!canManage || busyAction.scaleRunners || !localRunners || (localRunners.runningCount === 0 && !localRunners.autoDrain.enabled)}
+                disabled={!canManage || busyAction.scaleRunners || !localRunners?.dockerAvailable || (localRunners.runningCount === 0 && !localRunners.autoDrain.enabled)}
                 onClick={() => scaleRunners(0)}
                 title="Stop all and disable Auto after busy runners finish"
                 aria-label="Stop local runners"

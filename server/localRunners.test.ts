@@ -11,6 +11,7 @@ const containers = new Set<number>();
 const github = new Map<number, FakeRunner>();
 let created: number[] = [];
 let githubDown = false;
+let dockerError = "";
 let jobOnDelete: number | null = null;
 let nextId = 1;
 
@@ -19,6 +20,7 @@ const services = (args: string[]) =>
 
 function fakeDocker(args: string[], env: NodeJS.ProcessEnv): string {
   if (args.includes("ps")) {
+    if (dockerError) throw new Error(dockerError);
     return [...containers].map((i) => JSON.stringify({ ID: `${i}`, Names: `t-runner-${i}`, State: "running" })).join("\n");
   }
   if (args.includes("up")) {
@@ -100,6 +102,17 @@ beforeEach(async () => {
   await pool.configureAutoDrain({ maxRunners: 5, idleMinutes: 5 });
   assert.deepEqual(running(), []);
   created = [];
+});
+
+test("a stopped Docker Desktop is distinct from missing permissions", async () => {
+  try {
+    dockerError = "open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.";
+    assert.equal((await pool.getLocalRunnersStatus()).dockerOffline, true);
+    dockerError = "open //./pipe/dockerDesktopLinuxEngine: Access is denied.";
+    assert.equal((await pool.getLocalRunnersStatus()).dockerOffline, false);
+  } finally {
+    dockerError = "";
+  }
 });
 
 test("ignores containers outside the configured pool even with a matching prefix", async () => {
