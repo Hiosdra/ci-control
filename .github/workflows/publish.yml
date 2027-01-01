@@ -8,6 +8,34 @@ permissions:
   contents: read
 
 jobs:
+  verify-oidc:
+    if: github.repository == 'Hiosdra/ci-control' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      - name: Verify npm trusted publishing without publishing a version
+        run: |
+          node --input-type=module <<'JS'
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set('audience', 'npm:registry.npmjs.org');
+          const identity = await fetch(url, {
+            headers: { Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }
+          });
+          if (!identity.ok) throw new Error('GitHub OIDC failed: ' + identity.status);
+          const { value } = await identity.json();
+          if (!value) throw new Error('Missing GitHub identity token');
+          const exchange = await fetch('https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/ci-control', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + value }
+          });
+          if (!exchange.ok || !(await exchange.json()).token) {
+            throw new Error('npm OIDC exchange failed (' + exchange.status + '). Check the trusted publisher for Hiosdra/ci-control and publish.yml.');
+          }
+          console.log('npm accepted the workflow identity for ci-control.');
+          JS
+
   package:
     if: github.repository == 'Hiosdra/ci-control' && (github.event_name == 'workflow_dispatch' || !github.event.release.prerelease)
     runs-on: ubuntu-latest
