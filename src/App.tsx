@@ -1899,7 +1899,7 @@ export function App() {
         <div className="settings-grid">
           <section>
             <h2>Local runners</h2>
-            <p>{localRunners ? (localRunners.dockerOffline ? "Docker is offline" : runnersSummary) : "Checking?"} ? {localRunners?.autoDrain.enabled ? "Auto" : "Manual"}</p>
+            <p>{runnersSummary}{localRunners && (localRunners.autoDrain.enabled ? " · Auto" : " · Manual")}</p>
             <form onSubmit={event => { event.preventDefault(); void savePool(); }}
               onChange={() => setPoolMessage("")}>
               <fieldset disabled={!canManage || !localRunners || busyAction.settings}>
@@ -1908,15 +1908,15 @@ export function App() {
                     value={poolDraft.capacity ?? localRunners?.capacity ?? ""}
                     onChange={event => setPoolDraft({ ...poolDraft, capacity: event.target.value })} />
                 </label>
-                <p>1?12 in manual and Auto modes. Busy runners finish their jobs before stopping.</p>
+                <p>Choose 1–12 runners for manual and Auto modes. Busy runners finish their jobs before stopping.</p>
                 <label>Auto idle timeout (min)
                   <input type="number" min="1" max="60" required
                     value={poolDraft.idleMinutes ?? localRunners?.autoDrain.idleMinutes ?? ""}
                     onChange={event => setPoolDraft({ ...poolDraft, idleMinutes: event.target.value })} />
                 </label>
-                <p>Auto stops spare runners after 1?60 minutes of inactivity.</p>
+                <p>Auto stops spare runners after 1–60 minutes of inactivity.</p>
                 {canManage && <button className="pill-btn" disabled={!Object.keys(poolDraft).length} type="submit">
-                  {busyAction.settings ? "Saving?" : "Save runner settings"}
+                  {busyAction.settings ? "Saving…" : "Save runner settings"}
                 </button>}
               </fieldset>
               {!canManage && <p>{snapshot?.access?.demo ? "Runner settings are read-only in the demo." : "Read-only. Runner management requires CI_ALLOW_RUNNERS=true on the server."}</p>}

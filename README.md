@@ -124,7 +124,7 @@ Open **Radar** to investigate slow jobs across repositories. CI Control keeps up
 
 ## Local runners
 
-Open **Settings ? Local runners** to choose a maximum of 1?12 runners (default 5) and an Auto idle timeout of 1?60 minutes (default 5). The server saves both in `data/runner-settings.json`, even when Docker is offline. Lowering the maximum lets busy runners finish. Raising it leaves manual runners alone. Auto follows the new maximum unless you selected a lower limit in the Runners menu.
+Open **Settings → Local runners** to choose a maximum of 1–12 runners (default 5) and an Auto idle timeout of 1–60 minutes (default 5). The server saves both in `data/runner-settings.json`, even when Docker is offline. Lowering the maximum lets busy runners finish. Raising it leaves manual runners alone. Auto follows the new maximum unless you selected a lower limit in the Runners menu.
 
 Compact pull request rows, reduced motion and organization visibility are stored per browser.
 
@@ -136,7 +136,7 @@ Install Docker with Compose and use an account with permission to manage organiz
 
 | Control | Behavior |
 | --- | --- |
-| **1–5** | Sets the desired count in manual mode or the upper limit in Auto mode. |
+| **Runner count** | Choose a number up to the configured maximum. It sets the desired count in manual mode or the upper limit in Auto mode. |
 | **Auto** | Starts runners in response to the organization’s queue and releases idle capacity after a delay. |
 | **Fat** | Adds or removes the `fat-operation` label without restarting containers. |
 | **Stop** | Disables Auto and stops idle runners. Busy runners can finish their current jobs. |

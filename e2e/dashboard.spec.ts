@@ -168,6 +168,9 @@ test("settings persist browser preferences and protect runner limits in the demo
   await settings.click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog.getByLabel("Maximum runners")).toHaveValue("5");
+  await expect(dialog).toContainText("1–12 runners");
+  await expect(dialog).toContainText("1–60 minutes");
+  await expect(dialog).toContainText("· Auto");
   await expect(dialog.getByLabel("Maximum runners")).toBeDisabled();
   await expect(dialog.getByLabel("Auto idle timeout")).toBeDisabled();
   await dialog.getByLabel("Compact pull request rows").check();
