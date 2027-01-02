@@ -151,6 +151,7 @@ export function sampleData() {
     organization: owner,
     dockerAvailable: true,
     runningCount: 3,
+    capacity: 5,
     targetCount: 4,
     containers: runners.map((r, i) => ({
       name: r.name,

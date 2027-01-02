@@ -76,6 +76,76 @@ services:
       - jsci-work-5:/runner-work
       - jsci-cache-5:/runner-cache
 
+  runner-6:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-6
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-6
+    volumes:
+      - jsci-work-6:/runner-work
+      - jsci-cache-6:/runner-cache
+
+  runner-7:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-7
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-7
+    volumes:
+      - jsci-work-7:/runner-work
+      - jsci-cache-7:/runner-cache
+
+  runner-8:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-8
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-8
+    volumes:
+      - jsci-work-8:/runner-work
+      - jsci-cache-8:/runner-cache
+
+  runner-9:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-9
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-9
+    volumes:
+      - jsci-work-9:/runner-work
+      - jsci-cache-9:/runner-cache
+
+  runner-10:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-10
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-10
+    volumes:
+      - jsci-work-10:/runner-work
+      - jsci-cache-10:/runner-cache
+
+  runner-11:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-11
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-11
+    volumes:
+      - jsci-work-11:/runner-work
+      - jsci-cache-11:/runner-cache
+
+  runner-12:
+    <<: *runner-base
+    container_name: ${RUNNER_NAME_PREFIX:-ci-control-local}-runner-12
+    environment:
+      <<: *runner-env
+      RUNNER_NAME: ${RUNNER_NAME_PREFIX:-ci-control-local}-12
+    volumes:
+      - jsci-work-12:/runner-work
+      - jsci-cache-12:/runner-cache
+
 volumes:
   jsci-work-1:
   jsci-work-2:
@@ -87,3 +157,17 @@ volumes:
   jsci-cache-3:
   jsci-cache-4:
   jsci-cache-5:
+  jsci-work-6:
+  jsci-cache-6:
+  jsci-work-7:
+  jsci-cache-7:
+  jsci-work-8:
+  jsci-cache-8:
+  jsci-work-9:
+  jsci-cache-9:
+  jsci-work-10:
+  jsci-cache-10:
+  jsci-work-11:
+  jsci-cache-11:
+  jsci-work-12:
+  jsci-cache-12:

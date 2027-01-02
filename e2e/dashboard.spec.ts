@@ -162,3 +162,22 @@ if (process.env.UPDATE_DOCS === "1") {
     }
   });
 }
+
+test("settings persist browser preferences and protect runner limits in the demo", async ({ page, request }) => {
+  const settings = page.getByRole("button", { name: "Settings", exact: true });
+  await settings.click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await expect(dialog.getByLabel("Maximum runners")).toHaveValue("5");
+  await expect(dialog.getByLabel("Maximum runners")).toBeDisabled();
+  await expect(dialog.getByLabel("Auto idle timeout")).toBeDisabled();
+  await dialog.getByLabel("Compact pull request rows").check();
+  await dialog.getByLabel("Reduce motion").check();
+  await dialog.getByText("Done").click();
+  await page.reload();
+  await page.setViewportSize({ width: 375, height: 640 });
+  await settings.click();
+  await expect(dialog.getByLabel("Compact pull request rows")).toBeChecked();
+  await expect(dialog.getByLabel("Reduce motion")).toBeChecked();
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect((await request.post("/api/local-runners/settings", { data: { capacity: 8, idleMinutes: 10 } })).status()).toBe(403);
+});

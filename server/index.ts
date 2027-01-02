@@ -6,6 +6,8 @@ import { loadReposConfig, settings } from "./repos.js";
 import { GitHubPoller, HttpStatusError } from "./github.js";
 import {
   configureAutoDrain,
+  configureRunnerPool,
+  MAX_LOCAL_RUNNERS,
   evaluateAutoDrain,
   getLocalRunnersStatus,
   setFatMode,
@@ -259,6 +261,17 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && pathname === "/api/local-runners") {
       const status = await getLocalRunnersStatus();
       sendJson(res, 200, status);
+      return;
+    }
+
+    if (method === "POST" && pathname === "/api/local-runners/settings") {
+      const { capacity, idleMinutes } = await readJsonBody<{ capacity: number; idleMinutes: number }>(req);
+      if (!Number.isInteger(capacity) || capacity < 1 || capacity > MAX_LOCAL_RUNNERS ||
+          !Number.isInteger(idleMinutes) || idleMinutes < 1 || idleMinutes > 60) {
+        throw new HttpStatusError(400, "Invalid runner settings.");
+      }
+      const state = await configureRunnerPool(capacity, idleMinutes);
+      sendJson(res, 200, state);
       return;
     }
 

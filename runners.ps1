@@ -4,7 +4,7 @@
   [string]$Action = "status",
 
   [Parameter(Position = 1)]
-  [ValidateRange(0, 5)]
+  [ValidateRange(0, 12)]
   [int]$Count = 1,
 
   [switch]$Fat
@@ -69,6 +69,16 @@ switch ($Action) {
       docker compose -f $ComposeFile down
       exit $LASTEXITCODE
     }
+    $settingsRoot = if ($env:CI_CONTROL_HOME) { $env:CI_CONTROL_HOME } else { $PSScriptRoot }
+    $settingsPath = Join-Path $settingsRoot "data/runner-settings.json"
+    $capacity = 5
+    $managedSlots = 5
+    if (Test-Path -LiteralPath $settingsPath) {
+      $saved = Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json
+      if ($saved.capacity -ge 1 -and $saved.capacity -le 12) { $capacity = [int]$saved.capacity }
+      if ($saved.managedSlots -ge 5 -and $saved.managedSlots -le 12) { $managedSlots = [int]$saved.managedSlots }
+    }
+    if ($Count -gt $capacity) { throw "Maximum runners: $capacity. Change this in dashboard Settings." }
     if (-not $OrgName) { throw "Set ORG_NAME in .env to start local runners." }
     $env:RUNNER_TOKEN = Get-RegistrationToken
     if ($Fat) {
@@ -78,7 +88,7 @@ switch ($Action) {
       }
     }
     $services = 1..$Count | ForEach-Object { "runner-$_" }
-    $extra = if ($Count -lt 5) { ($Count + 1)..5 | ForEach-Object { "runner-$_" } } else { @() }
+    $extra = if ($Count -lt $managedSlots) { ($Count + 1)..$managedSlots | ForEach-Object { "runner-$_" } } else { @() }
     Write-Host "Starting local runners ($($services -join ', ')) for $OrgName (short-lived RUNNER_TOKEN)..." -ForegroundColor Cyan
     if ($extra.Count -gt 0) {
       docker compose -f $ComposeFile rm -sf @extra 2>$null | Out-Null

@@ -15,10 +15,12 @@ import { resolveGitHubToken } from "./github.js";
 const execFileAsync = promisify(execFile);
 const COMPOSE_FILE = path.join(APP_ROOT, "docker-compose.runners.yml");
 const SETTINGS_FILE = path.join(PROJECT_ROOT, "data", "runner-settings.json");
-const MAX_LOCAL_RUNNERS = 5;
+export const MAX_LOCAL_RUNNERS = 12;
 const AUTO_SCALE_COOLDOWN_MS = 20_000;
 
 interface PersistedRunnerSettings {
+  capacity: number;
+  managedSlots: number;
   fatEnabled: boolean;
   autoDrainEnabled: boolean;
   autoDrainMaxRunners: number;
@@ -37,30 +39,35 @@ function loadPersistedSettings(): PersistedRunnerSettings {
     .map((s) => s.trim())
     .includes("fat-operation");
   const defaults: PersistedRunnerSettings = {
+    capacity: 5,
+    managedSlots: 5,
     fatEnabled: defaultFat,
     autoDrainEnabled: false,
-    autoDrainMaxRunners: MAX_LOCAL_RUNNERS,
+    autoDrainMaxRunners: 5,
     autoDrainIdleMinutes: 5,
     drainTarget: null,
   };
   try {
     if (!fs.existsSync(SETTINGS_FILE)) return defaults;
     const raw = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8")) as Partial<PersistedRunnerSettings>;
+    const capacity = Number.isInteger(raw.capacity) ? Math.max(1, clampCount(raw.capacity!)) : defaults.capacity;
     return {
+      capacity,
+      managedSlots: Math.max(5, capacity, Number.isInteger(raw.managedSlots) ? clampCount(raw.managedSlots!) : 0),
       fatEnabled: typeof raw.fatEnabled === "boolean" ? raw.fatEnabled : defaults.fatEnabled,
       autoDrainEnabled:
         typeof raw.autoDrainEnabled === "boolean" ? raw.autoDrainEnabled : defaults.autoDrainEnabled,
       autoDrainMaxRunners:
         typeof raw.autoDrainMaxRunners === "number" && Number.isFinite(raw.autoDrainMaxRunners)
-          ? Math.max(1, Math.min(MAX_LOCAL_RUNNERS, Math.floor(raw.autoDrainMaxRunners)))
-          : defaults.autoDrainMaxRunners,
+          ? Math.max(1, Math.min(capacity, Math.floor(raw.autoDrainMaxRunners)))
+          : capacity,
       autoDrainIdleMinutes:
         typeof raw.autoDrainIdleMinutes === "number" && Number.isFinite(raw.autoDrainIdleMinutes)
           ? Math.max(1, Math.min(60, Math.floor(raw.autoDrainIdleMinutes)))
           : defaults.autoDrainIdleMinutes,
       drainTarget:
         typeof raw.drainTarget === "number" && Number.isFinite(raw.drainTarget)
-          ? clampCount(raw.drainTarget)
+          ? Math.min(capacity, clampCount(raw.drainTarget))
           : null,
     };
   } catch {
@@ -68,10 +75,11 @@ function loadPersistedSettings(): PersistedRunnerSettings {
   }
 }
 
-function savePersistedSettings(): void {
+function savePersistedSettings(strict = false): void {
   try {
     fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
     const payload: PersistedRunnerSettings = {
+      capacity, managedSlots,
       fatEnabled,
       autoDrainEnabled: autoDrain.enabled,
       autoDrainMaxRunners: autoDrain.maxRunners,
@@ -81,14 +89,15 @@ function savePersistedSettings(): void {
     const tmp = `${SETTINGS_FILE}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(payload, null, 2), "utf8");
     fs.renameSync(tmp, SETTINGS_FILE);
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     // non-fatal
   }
 }
 
 const initialSettings = loadPersistedSettings();
 
-let drainTarget = initialSettings.drainTarget;
+let { capacity, managedSlots, drainTarget } = initialSettings;
 /** Runners above the limit that are finishing their job. */
 let drainingIndexes = new Set<number>();
 /** True when labels or the runner count may differ from the settings; checked on every poll. */
@@ -369,7 +378,7 @@ async function listLocalRunnerRegistrations(): Promise<Map<number, OrgRunnerRegi
     if (!data?.runners) return null;
     for (const runner of data.runners) {
       const index = runner.name.startsWith(prefix) ? Number(runner.name.slice(prefix.length)) : NaN;
-      if (Number.isInteger(index) && index >= 1 && index <= MAX_LOCAL_RUNNERS &&
+      if (Number.isInteger(index) && index >= 1 && index <= managedSlots &&
           runner.name === `${prefix}${index}`) {
         byIndex.set(index, runner);
       }
@@ -485,7 +494,7 @@ async function applyLimit(
 }
 
 function currentLimit(): number {
-  return autoDrain.enabled ? autoDrain.maxRunners : drainTarget ?? MAX_LOCAL_RUNNERS;
+  return autoDrain.enabled ? autoDrain.maxRunners : drainTarget ?? capacity;
 }
 
 /** Starts missing runners. Running containers are left out, because a new token would make Compose recreate them. */
@@ -494,7 +503,7 @@ async function startUpTo(count: number): Promise<void> {
   if (!status.dockerAvailable) throw new Error(status.error ?? "Docker unavailable locally.");
   const running = runningIndexes(status);
   if (running.length >= count) return;
-  const missing = Array.from({ length: MAX_LOCAL_RUNNERS }, (_, i) => i + 1)
+  const missing = Array.from({ length: capacity }, (_, i) => i + 1)
     .filter((index) => !running.includes(index))
     .slice(0, count - running.length);
 
@@ -525,7 +534,7 @@ export async function getLocalRunnersStatus(includeStats = true): Promise<LocalR
     const containers: LocalRunnerContainer[] = psRows
       .filter((r) => {
         const index = runnerIndex(r.Names ?? "");
-        return index !== null && index >= 1 && index <= MAX_LOCAL_RUNNERS &&
+        return index !== null && index >= 1 && index <= managedSlots &&
           r.Names === `${runnerNamePrefix()}-runner-${index}`;
       })
       .map((r) => ({
@@ -572,12 +581,13 @@ export async function getLocalRunnersStatus(includeStats = true): Promise<LocalR
     }
 
     return {
+      capacity,
       organization: runnerOrganization(),
       dockerAvailable: true,
       runningCount: runningNames.length,
       targetCount: autoDrain.enabled
         ? autoDrain.maxRunners
-        : Math.min(runningNames.length, drainTarget ?? runningNames.length),
+        : Math.min(runningNames.length, drainTarget ?? capacity),
       containers,
       labels,
       fatEnabled,
@@ -593,6 +603,7 @@ export async function getLocalRunnersStatus(includeStats = true): Promise<LocalR
     const dockerOffline = /dockerDesktop(?:Linux|Windows)Engine|pipe[\\/]docker_engine|docker\.sock/i.test(msg)
       && /cannot find the file|no such file or directory|connection refused|nie można odnaleźć określonego pliku/i.test(msg);
     return {
+      capacity,
       organization: runnerOrganization(),
       dockerAvailable: false,
       dockerOffline,
@@ -615,7 +626,7 @@ export async function getLocalRunnersStatus(includeStats = true): Promise<LocalR
  * count otherwise. 0 also turns Auto off. Busy runners always finish their job first.
  */
 export async function setRunnerCount(count: number): Promise<LocalRunnersState> {
-  const target = clampCount(count);
+  const target = Math.min(capacity, clampCount(count));
   if (target === 0) autoDrain.enabled = false;
   if (autoDrain.enabled) {
     autoDrain.maxRunners = target;
@@ -651,6 +662,32 @@ export async function setFatMode(enabled: boolean): Promise<LocalRunnersState> {
   });
 }
 
+/** Keep tracking previously enabled slots until high-numbered busy runners finish. */
+export async function configureRunnerPool(limit: number, idleMinutes: number): Promise<LocalRunnersState> {
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LOCAL_RUNNERS ||
+      !Number.isInteger(idleMinutes) || idleMinutes < 1 || idleMinutes > 60) {
+    throw new Error("Invalid runner settings");
+  }
+  return exclusive(async () => {
+    const previous = { capacity, managedSlots, drainTarget, ...autoDrain };
+    autoDrain.maxRunners = autoDrain.maxRunners === capacity ? limit : Math.min(limit, autoDrain.maxRunners);
+    autoDrain.idleMinutes = idleMinutes;
+    capacity = limit;
+    managedSlots = Math.max(managedSlots, limit);
+    if (drainTarget !== null) drainTarget = Math.min(limit, drainTarget);
+    try {
+      savePersistedSettings(true);
+    } catch (error) {
+      ({ capacity, managedSlots, drainTarget } = previous);
+      autoDrain.maxRunners = previous.maxRunners;
+      autoDrain.idleMinutes = previous.idleMinutes;
+      throw error;
+    }
+    needsReconcile = true;
+    return getLocalRunnersStatus(false);
+  });
+}
+
 export async function configureAutoDrain(patch: {
   enabled?: boolean;
   maxRunners?: number;
@@ -671,7 +708,7 @@ export async function configureAutoDrain(patch: {
     autoDrain.lastAction = patch.enabled ? "Auto-drain enabled" : "Auto-drain disabled";
   }
   if (typeof patch.maxRunners === "number" && Number.isFinite(patch.maxRunners)) {
-    autoDrain.maxRunners = Math.max(1, Math.min(MAX_LOCAL_RUNNERS, Math.floor(patch.maxRunners)));
+    autoDrain.maxRunners = Math.max(1, Math.min(capacity, Math.floor(patch.maxRunners)));
   }
   if (typeof patch.idleMinutes === "number" && Number.isFinite(patch.idleMinutes)) {
     autoDrain.idleMinutes = Math.max(1, Math.min(60, Math.floor(patch.idleMinutes)));

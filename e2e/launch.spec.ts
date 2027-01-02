@@ -1,5 +1,31 @@
 import { expect, test } from "@playwright/test";
 
+test("saving the pool capacity updates the runner menu", async ({ page, request }) => {
+  const state = await (await request.get("/api/state")).json();
+  state.access = { actions: false, runners: true };
+  const local = await (await request.get("/api/local-runners")).json();
+  await page.route("**/api/stream", route => route.fulfill({
+    contentType: "text/event-stream", body: "data: " + JSON.stringify(state) + "\n\n",
+  }));
+  await page.route("**/api/local-runners", route => route.fulfill({ json: local }));
+  await page.route("**/api/local-runners/settings", route => {
+    const data = route.request().postDataJSON();
+    expect(data).toEqual({ capacity: 12, idleMinutes: 20 });
+    local.capacity = data.capacity;
+    local.autoDrain.idleMinutes = data.idleMinutes;
+    return route.fulfill({ json: local });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("Maximum runners").fill("12");
+  await page.getByLabel("Auto idle timeout").fill("20");
+  await page.getByText("Save runner settings").click();
+  await expect(page.getByRole("dialog")).toContainText("Saved.");
+  await page.getByText("Done", { exact: true }).click();
+  await page.getByTitle(/^Local runners\./).click();
+  await expect(page.getByRole("group", { name: "Auto limit" }).getByRole("button", { name: "12", exact: true })).toBeVisible();
+});
+
 test("static demo under a project path uses only bundled data", async ({ page }) => {
   const base = "http://127.0.0.1:4321/ci-control/";
   const unexpected: string[] = [];

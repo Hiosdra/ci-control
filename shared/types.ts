@@ -201,6 +201,7 @@ export interface AutoDrainState {
 }
 
 export interface LocalRunnersState {
+  capacity: number;
   organization: string | null;
   dockerAvailable: boolean;
   dockerOffline?: boolean;

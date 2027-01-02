@@ -16,7 +16,7 @@ let jobOnDelete: number | null = null;
 let nextId = 1;
 
 const services = (args: string[]) =>
-  args.filter((a) => /^runner-\d$/.test(a)).map((a) => Number(a.slice(7)));
+  args.filter((a) => /^runner-\d+$/.test(a)).map((a) => Number(a.slice(7)));
 
 function fakeDocker(args: string[], env: NodeJS.ProcessEnv): string {
   if (args.includes("ps")) {
@@ -99,6 +99,7 @@ beforeEach(async () => {
   setBusy();
   await pool.setRunnerCount(0);
   await pool.setFatMode(false);
+  await pool.configureRunnerPool(5, 5);
   await pool.configureAutoDrain({ maxRunners: 5, idleMinutes: 5 });
   assert.deepEqual(running(), []);
   created = [];
@@ -236,4 +237,32 @@ test("Auto stops spare runners while another one still works", async (t) => {
   await poll([], active);
   assert.deepEqual(running(), [3]);
   assert.deepEqual(github.get(3)!.custom, ["local"]);
+});
+
+test("capacity bounds both modes and keeps busy high-numbered runners", async () => {
+  await pool.configureRunnerPool(12, 8);
+  assert.equal((await pool.setRunnerCount(12)).runningCount, 12);
+  setBusy(12);
+  await pool.configureRunnerPool(1, 8);
+  await poll();
+  assert.deepEqual(running(), [12]);
+  assert.equal((await pool.setRunnerCount(9)).targetCount, 1);
+  const state = await pool.configureAutoDrain({ enabled: true, maxRunners: 9 });
+  assert.equal(state.autoDrain.maxRunners, 1);
+  assert.equal(state.autoDrain.idleMinutes, 8);
+  assert.deepEqual(running(), [12]);
+});
+
+test("settings persist offline and reject invalid limits", async () => {
+  dockerError = "docker.sock: connection refused";
+  try {
+    await pool.configureRunnerPool(8, 15);
+    await assert.rejects(pool.configureRunnerPool(13, 1));
+    await assert.rejects(pool.configureRunnerPool(0, 5));
+    await assert.rejects(pool.configureRunnerPool(2, 61));
+    const saved = JSON.parse(fs.readFileSync(path.join(root, "data", "runner-settings.json"), "utf8"));
+    assert.deepEqual([saved.capacity, saved.autoDrainIdleMinutes, saved.autoDrainMaxRunners], [8, 15, 8]);
+  } finally {
+    dockerError = "";
+  }
 });

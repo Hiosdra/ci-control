@@ -454,6 +454,10 @@ export function App() {
   };
 
   const [hiddenOrganizations, hideOrganization, showOrganization] = useStoredSet("ci-control:hidden-organizations");
+  const [compact, setCompact] = useStoredBool("ci-control:compact", false);
+  const [reduceMotion, setReduceMotion] = useStoredBool("ci-control:reduce-motion", false);
+  const [poolDraft, setPoolDraft] = useState<{ capacity?: string; idleMinutes?: string }>({});
+  const [poolMessage, setPoolMessage] = useState("");
   const orgSettings = useRef<HTMLDialogElement>(null);
 
   const [hideWasm, setHideWasm] = useStoredBool("jsci:hideWasm", false);
@@ -606,6 +610,30 @@ export function App() {
       void fetchLocalRunners();
     } finally {
       setBusyAction((p) => ({ ...p, scaleRunners: false }));
+    }
+  };
+
+  const savePool = async () => {
+    if (!localRunners || !canManage || busyAction.settings) return;
+    setBusyAction(p => ({ ...p, settings: true }));
+    setPoolMessage("");
+    try {
+      const res = await apiPost("/api/local-runners/settings", {
+        capacity: Number(poolDraft.capacity ?? localRunners.capacity),
+        idleMinutes: Number(poolDraft.idleMinutes ?? localRunners.autoDrain.idleMinutes),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? "Could not save settings");
+      runnerRequest.current++;
+      readingRunners.current = false;
+      setRunnerError(false);
+      setLocalRunners(body);
+      setPoolDraft({});
+      setPoolMessage("Saved. Runner changes apply on the next poll.");
+    } catch (error) {
+      setPoolMessage(error instanceof Error ? error.message : "Could not save settings");
+    } finally {
+      setBusyAction(p => ({ ...p, settings: false }));
     }
   };
 
@@ -1619,7 +1647,7 @@ export function App() {
           on: "Idle", unknown: "Unconfirmed", offline: "Offline" }[phase];
         return { ...container, phase, label, job: runner?.activeJob ?? null, busy };
       })
-      .sort((a, b) => a.runnerName.localeCompare(b.runnerName));
+      .sort((a, b) => a.runnerName.localeCompare(b.runnerName, undefined, { numeric: true }));
   }, [localRunners, snapshot?.runners, stale, connected, runnerError]);
 
   const dockerOffline = !runnerError && localRunners?.dockerOffline;
@@ -1633,7 +1661,7 @@ export function App() {
   })();
 
   return (
-    <div className="shell">
+    <div className="shell" data-compact={compact} data-reduce-motion={reduceMotion}>
       {/* Top Bar */}
       <header className="topbar">
         <div className="topbar-group">
@@ -1668,10 +1696,10 @@ export function App() {
           <button
             type="button"
             className="pill-btn org-settings-trigger"
-            aria-label="Organization visibility"
+            aria-label="Settings"
             aria-haspopup="dialog"
-            title="Organization visibility"
-            onClick={() => orgSettings.current?.showModal()}
+            title="Settings"
+            onClick={() => { setPoolDraft({}); setPoolMessage(""); orgSettings.current?.showModal(); }}
           >
             <Settings size={14} aria-hidden="true" />
           </button>
@@ -1728,7 +1756,9 @@ export function App() {
                 )}
                 Runners
                 {localRunners?.dockerAvailable && <>
-                <span className="runner-pips" aria-hidden="true">
+                {Math.max(localRunnerRows.length, localRunners.targetCount) > 5 ? (
+                  <span className="runner-count">{localRunners.runningCount} / {localRunners.capacity}</span>
+                ) : <span className="runner-pips" aria-hidden="true">
                   {localRunnerRows.map((runner) => (
                     <span key={runner.id} className={`runner-pip ${runner.phase}`} />
                   ))}
@@ -1736,7 +1766,7 @@ export function App() {
                     { length: Math.max(0, (localRunners?.targetCount ?? 0) - localRunnerRows.length) },
                     (_, i) => <span key={i} className={busyAction.scaleRunners && !localRunners?.autoDrain.enabled ? "runner-pip starting" : "runner-pip"} />
                   )}
-                </span>
+                </span>}
                 {localRunners?.autoDrain.enabled && <span className="menu-tag">Auto</span>}
                 {localRunners?.fatEnabled && <span className="menu-tag">Fat</span>}
                 </>}
@@ -1762,7 +1792,7 @@ export function App() {
               >
                 <Square size={11} aria-hidden="true" />
               </button>
-              {[1, 2, 3, 4, 5].map((n) => (
+              {Array.from({ length: localRunners?.capacity ?? 5 }, (_, i) => i + 1).map((n) => (
                 <button
                   key={n}
                   type="button"
@@ -1862,28 +1892,63 @@ export function App() {
       </header>
 
       <dialog ref={orgSettings} className="org-settings" aria-labelledby="org-settings-title">
-        <h1 id="org-settings-title">Visible organizations</h1>
-        {organizations.length > 0 ? (
-          <ul className="org-settings-list">
-            {organizations.map((org) => (
-              <li key={org}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!hiddenOrganizations.has(org.toLowerCase())}
-                    onChange={(event) => toggleOrganization(org, event.target.checked)}
-                  />
-                  {org}
+        <div className="settings-title">
+          <h1 id="org-settings-title">Settings</h1>
+          <button type="button" className="pill-btn" onClick={() => orgSettings.current?.close()}>Done</button>
+        </div>
+        <div className="settings-grid">
+          <section>
+            <h2>Local runners</h2>
+            <p>{localRunners ? (localRunners.dockerOffline ? "Docker is offline" : runnersSummary) : "Checking?"} ? {localRunners?.autoDrain.enabled ? "Auto" : "Manual"}</p>
+            <form onSubmit={event => { event.preventDefault(); void savePool(); }}
+              onChange={() => setPoolMessage("")}>
+              <fieldset disabled={!canManage || !localRunners || busyAction.settings}>
+                <label>Maximum runners
+                  <input type="number" min="1" max="12" required
+                    value={poolDraft.capacity ?? localRunners?.capacity ?? ""}
+                    onChange={event => setPoolDraft({ ...poolDraft, capacity: event.target.value })} />
                 </label>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No GitHub organizations found.</p>
-        )}
-        <form method="dialog">
-          <button className="pill-btn" type="submit">Done</button>
-        </form>
+                <p>1?12 in manual and Auto modes. Busy runners finish their jobs before stopping.</p>
+                <label>Auto idle timeout (min)
+                  <input type="number" min="1" max="60" required
+                    value={poolDraft.idleMinutes ?? localRunners?.autoDrain.idleMinutes ?? ""}
+                    onChange={event => setPoolDraft({ ...poolDraft, idleMinutes: event.target.value })} />
+                </label>
+                <p>Auto stops spare runners after 1?60 minutes of inactivity.</p>
+                {canManage && <button className="pill-btn" disabled={!Object.keys(poolDraft).length} type="submit">
+                  {busyAction.settings ? "Saving?" : "Save runner settings"}
+                </button>}
+              </fieldset>
+              {!canManage && <p>{snapshot?.access?.demo ? "Runner settings are read-only in the demo." : "Read-only. Runner management requires CI_ALLOW_RUNNERS=true on the server."}</p>}
+              <div role="status">{poolMessage}</div>
+            </form>
+          </section>
+          <section>
+            <h2>Dashboard</h2>
+            <p>Changes are saved in this browser.</p>
+            <label><input type="checkbox" checked={compact} onChange={event => setCompact(event.target.checked)} />Compact pull request rows</label>
+            <label><input type="checkbox" checked={reduceMotion} onChange={event => setReduceMotion(event.target.checked)} />Reduce motion</label>
+            <h2>Visible organizations</h2>
+            {organizations.length > 0 ? (
+              <ul className="org-settings-list">
+                {organizations.map((org) => (
+                  <li key={org}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={!hiddenOrganizations.has(org.toLowerCase())}
+                        onChange={(event) => toggleOrganization(org, event.target.checked)}
+                      />
+                      {org}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No GitHub organizations found.</p>
+            )}
+          </section>
+        </div>
       </dialog>
 
       {snapshot?.authSource === "none" && !snapshot.access?.demo ? (

@@ -124,6 +124,10 @@ Open **Radar** to investigate slow jobs across repositories. CI Control keeps up
 
 ## Local runners
 
+Open **Settings ? Local runners** to choose a maximum of 1?12 runners (default 5) and an Auto idle timeout of 1?60 minutes (default 5). The server saves both in `data/runner-settings.json`, even when Docker is offline. Lowering the maximum lets busy runners finish. Raising it leaves manual runners alone. Auto follows the new maximum unless you selected a lower limit in the Runners menu.
+
+Compact pull request rows, reduced motion and organization visibility are stored per browser.
+
 ![Runner controls showing an Auto limit of four, three running containers, CPU and memory usage](docs/screenshots/runners.png)
 
 **Only use trusted private repositories.** Restrict your runner group to approved repositories. Persistent containers and caches can carry state between jobs. Read [Security](SECURITY.md) before enabling runners.
